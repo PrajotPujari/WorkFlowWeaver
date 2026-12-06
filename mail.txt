@@ -1,0 +1,52 @@
+Dear [Recipient's Name],
+
+I hope you are doing well.
+
+Please find below the details of my capstone project submission.
+
+**Capstone Project Title:** WorkflowWeaver – AI-Powered Business Workflow Automation
+
+**1. Business Problem / Use Case**
+
+Business processes often involve repetitive manual activities across multiple platforms, such as creating project documentation, saving meeting notes, assigning action items and communicating updates. Managing these activities separately can be time-consuming and prone to errors.
+
+**2. Solution Overview**
+
+WorkflowWeaver is an AI-powered workflow automation application that converts plain-English business requirements into executable multi-step workflows.
+
+Users can describe a process in natural language, and the application uses an LLM-powered agent to plan and execute tasks across Notion, Google Drive and Microsoft Teams.
+
+Key capabilities include:
+- Natural-language workflow creation and plan preview.
+- Automated execution across multiple tools.
+- Real-time execution monitoring.
+- Automatic retries and rollback on critical failures.
+- Workflow templates and downloadable execution reports.
+- End-to-end tracing using Langfuse.
+
+**3. Solution Architecture**
+
+The application uses the following technology stack:
+
+- **Frontend:** React, Vite and Tailwind CSS
+- **Backend:** FastAPI and Uvicorn
+- **Agent Orchestration:** LangGraph
+- **LLM:** Google Gemini
+- **Integrations:** Notion MCP, Google Drive MCP and Microsoft Teams Workflows Webhook
+- **Observability:** Langfuse
+
+**4. Repository / Project Files**
+
+GitHub Repository:  
+https://github.com/PrajotPujari/WorkFlowWeaver
+
+**5. Presentation / Demo**
+
+I have attached the project presentation deck, which includes the project overview, key capabilities, architecture-related technology details and screenshots demonstrating the application and its execution.
+
+Please find the attached presentation for your reference.
+
+Thank you for your time and consideration. I look forward to your feedback.
+
+Best regards,  
+[Your Name]
