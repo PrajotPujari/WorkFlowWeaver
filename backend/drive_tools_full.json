@@ -1,0 +1,5740 @@
+[
+ {
+  "name": "search",
+  "description": "Search for files in Google Drive. Results are sorted most-recently-modified first by default; use orderBy for a different order. Set rawQuery=true to pass a raw Google Drive API query supporting operators like modifiedTime, createdTime, mimeType, name contains, etc.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "query": {
+     "type": "string",
+     "description": "Search query. When rawQuery=true, this is passed directly to the Google Drive API as the q parameter."
+    },
+    "pageSize": {
+     "type": "number",
+     "description": "Results per page (default 50, max 100)"
+    },
+    "pageToken": {
+     "type": "string",
+     "description": "Token for next page of results"
+    },
+    "rawQuery": {
+     "type": "boolean",
+     "description": "If true, pass query directly to Google Drive API without wrapping in fullText contains. Enables date filters, mimeType filters, etc."
+    },
+    "orderBy": {
+     "type": "string",
+     "description": "Sort order for results. Keys without 'desc' sort ascending, so 'modifiedTime' is oldest-first. When paging, repeat the same value on every pageToken call.",
+     "enum": [
+      "modifiedTime desc",
+      "modifiedTime",
+      "createdTime desc",
+      "createdTime",
+      "recency desc",
+      "recency",
+      "name",
+      "name_natural"
+     ],
+     "default": "modifiedTime desc"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "query"
+   ]
+  }
+ },
+ {
+  "name": "createTextFile",
+  "description": "Create a new text or markdown file",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "File name (.txt or .md)"
+    },
+    "content": {
+     "type": "string",
+     "description": "File content"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Parent folder ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "name",
+    "content"
+   ]
+  }
+ },
+ {
+  "name": "updateTextFile",
+  "description": "Update an existing text or markdown file",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "ID of the file to update"
+    },
+    "content": {
+     "type": "string",
+     "description": "New file content"
+    },
+    "name": {
+     "type": "string",
+     "description": "New name (.txt or .md)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId",
+    "content"
+   ]
+  }
+ },
+ {
+  "name": "readTextFile",
+  "description": "Read content of a text file (any text/* MIME type, e.g. text/plain, text/markdown, text/csv). For Google Docs, use readGoogleDoc.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "ID of the file to read"
+    },
+    "maxLength": {
+     "type": "number",
+     "description": "Maximum number of characters (Unicode code points) to return; content beyond this is truncated"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "createFolder",
+  "description": "Create a new folder in Google Drive",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Folder name"
+    },
+    "parent": {
+     "type": "string",
+     "description": "Parent folder ID or path"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "listFolder",
+  "description": "List contents of a folder (defaults to root)",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "folderId": {
+     "type": "string",
+     "description": "Folder ID"
+    },
+    "pageSize": {
+     "type": "number",
+     "description": "Items to return (default 50, max 100)"
+    },
+    "pageToken": {
+     "type": "string",
+     "description": "Token for next page"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   }
+  }
+ },
+ {
+  "name": "listSharedDrives",
+  "description": "List available Google Shared Drives",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "pageSize": {
+     "type": "number",
+     "description": "Drives to return (default 50, max 100)"
+    },
+    "pageToken": {
+     "type": "string",
+     "description": "Token for next page"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   }
+  }
+ },
+ {
+  "name": "deleteItem",
+  "description": "Move a file or folder to trash (can be restored from Google Drive trash)",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "itemId": {
+     "type": "string",
+     "description": "ID of the item to delete"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "itemId"
+   ]
+  }
+ },
+ {
+  "name": "renameItem",
+  "description": "Rename a file or folder",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "itemId": {
+     "type": "string",
+     "description": "ID of the item to rename"
+    },
+    "newName": {
+     "type": "string",
+     "description": "New name"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "itemId",
+    "newName"
+   ]
+  }
+ },
+ {
+  "name": "moveItem",
+  "description": "Move a file or folder",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "itemId": {
+     "type": "string",
+     "description": "ID of the item to move"
+    },
+    "destinationFolderId": {
+     "type": "string",
+     "description": "Destination folder ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "itemId"
+   ]
+  }
+ },
+ {
+  "name": "copyFile",
+  "description": "Creates a copy of a Google Drive file or document",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "ID of the file to copy"
+    },
+    "newName": {
+     "type": "string",
+     "description": "Name for the copied file. If not provided, will use 'Copy of [original name]'"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "ID or path of the destination folder (defaults to same folder as original)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "uploadFile",
+  "description": "Upload a file (any type: image, audio, video, PDF, etc.) to Google Drive, either from a local path on the server or from base64-encoded content. When fileId is provided, uploads the content as a new version of that existing file (in-place update) instead of creating a new file.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "localPath": {
+     "type": "string",
+     "description": "Absolute path to the local file to upload (on the machine running this server). Provide either localPath or contentBase64."
+    },
+    "contentBase64": {
+     "type": "string",
+     "description": "Base64-encoded file content. Alternative to localPath for clients without access to the server's filesystem. Provide either localPath or contentBase64."
+    },
+    "fileId": {
+     "type": "string",
+     "description": "ID of an existing Drive file to update in place: the uploaded content becomes a new version of this file (same ID, revision history preserved). Omit to create a new file."
+    },
+    "name": {
+     "type": "string",
+     "description": "File name in Drive (defaults to local filename; required when creating a new file from contentBase64)"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Parent folder ID or path (e.g., '/Work/Projects'). Creates folders if needed. Defaults to root. Not allowed with fileId (use moveItem to move a file)."
+    },
+    "mimeType": {
+     "type": "string",
+     "description": "MIME type (auto-detected from extension if omitted)"
+    },
+    "convertToGoogleFormat": {
+     "type": "boolean",
+     "description": "Convert uploaded file to Google Workspace format (e.g., .docx to Google Doc, .xlsx to Google Sheet, .pptx to Google Slides). Defaults to false. Not allowed with fileId."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "downloadFile",
+  "description": "Download a Google Drive file to a local path. For Google Workspace files (Docs, Sheets, Slides, Drawings), exports to the specified format. For regular files, downloads as-is. Streams directly to disk.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "localPath": {
+     "type": "string",
+     "description": "Absolute local path to save the file (must start with /). Can be a directory (filename auto-resolved from Drive metadata) or a full file path. Path is normalized before use."
+    },
+    "exportMimeType": {
+     "type": "string",
+     "description": "For Google Workspace files: MIME type to export as (e.g., 'application/pdf', 'text/csv'). Auto-detected from file extension if omitted. Ignored for non-Workspace files."
+    },
+    "overwrite": {
+     "type": "boolean",
+     "description": "Whether to overwrite if file already exists at localPath. When false (default), returns an error instead of replacing the file."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId",
+    "localPath"
+   ]
+  }
+ },
+ {
+  "name": "listPermissions",
+  "description": "List sharing permissions for a file",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "addPermission",
+  "description": "Add a sharing permission to a file. If the principal already holds a permission on the file, Drive updates that permission instead of creating a second one, and the requested role is applied even when it is a downgrade (asking for 'reader' for an existing 'writer' leaves them as 'reader'). Provide emailAddress for type 'user'/'group', domain for type 'domain', and neither for 'anyone'.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "emailAddress": {
+     "type": "string",
+     "description": "Target user/group email. Required when type is 'user' or 'group'; ignored for 'domain'/'anyone'."
+    },
+    "domain": {
+     "type": "string",
+     "description": "Target domain, e.g. 'example.com'. Required when type is 'domain'; ignored otherwise."
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "owner",
+      "organizer",
+      "fileOrganizer",
+      "writer",
+      "commenter",
+      "reader"
+     ],
+     "description": "Permission role"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "user",
+      "group",
+      "domain",
+      "anyone"
+     ],
+     "description": "Principal type"
+    },
+    "sendNotificationEmail": {
+     "type": "boolean",
+     "description": "Send notification email"
+    },
+    "emailMessage": {
+     "type": "string",
+     "description": "Custom message to include in the notification email. Ignored unless sendNotificationEmail is true."
+    },
+    "allowFileDiscovery": {
+     "type": "boolean",
+     "description": "Only for type 'domain'/'anyone': false (default) = accessible with the link only; true = discoverable in search. Ignored for 'user'/'group'."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "updatePermission",
+  "description": "Update an existing permission role",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "permissionId": {
+     "type": "string",
+     "description": "Permission ID"
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "owner",
+      "organizer",
+      "fileOrganizer",
+      "writer",
+      "commenter",
+      "reader"
+     ],
+     "description": "New role"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId",
+    "permissionId",
+    "role"
+   ]
+  }
+ },
+ {
+  "name": "removePermission",
+  "description": "Remove a permission from a file (by permissionId or emailAddress)",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "permissionId": {
+     "type": "string",
+     "description": "Permission ID"
+    },
+    "emailAddress": {
+     "type": "string",
+     "description": "User email (alternative to permissionId)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "shareFile",
+  "description": "Convenience wrapper to share a file with a user email. If the user already holds a permission on the file, that permission's role is set to the requested one (even when it is a downgrade) instead of creating a duplicate.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "emailAddress": {
+     "type": "string",
+     "description": "User email"
+    },
+    "role": {
+     "type": "string",
+     "enum": [
+      "writer",
+      "commenter",
+      "reader"
+     ],
+     "description": "Access role"
+    },
+    "sendNotificationEmail": {
+     "type": "boolean",
+     "description": "Send notification email"
+    },
+    "emailMessage": {
+     "type": "string",
+     "description": "Custom message to include in the notification email. Ignored unless sendNotificationEmail is true."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId",
+    "emailAddress"
+   ]
+  }
+ },
+ {
+  "name": "convertPdfToGoogleDoc",
+  "description": "Convert an existing PDF in Drive into an editable Google Doc",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "PDF file ID in Google Drive"
+    },
+    "newName": {
+     "type": "string",
+     "description": "Optional name for converted Doc"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Optional destination folder ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "bulkConvertFolderPdfs",
+  "description": "Convert all PDFs in a folder into Google Docs and return per-file results",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "folderId": {
+     "type": "string",
+     "description": "Folder ID containing PDFs"
+    },
+    "maxResults": {
+     "type": "number",
+     "description": "Maximum PDFs to process (1-200, default: 100)"
+    },
+    "continueOnError": {
+     "type": "boolean",
+     "description": "Continue conversion when one file fails (default: true)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "folderId"
+   ]
+  }
+ },
+ {
+  "name": "uploadPdfWithSplit",
+  "description": "Upload PDF and optionally split into chunked parts (metadata split plan for now)",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "localPath": {
+     "type": "string",
+     "description": "Absolute path to local PDF"
+    },
+    "split": {
+     "type": "boolean",
+     "description": "Enable split mode"
+    },
+    "maxPagesPerChunk": {
+     "type": "number",
+     "description": "Target max pages per chunk (advisory metadata)"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Optional destination folder ID"
+    },
+    "namePrefix": {
+     "type": "string",
+     "description": "Optional output name prefix"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "localPath"
+   ]
+  }
+ },
+ {
+  "name": "getRevisions",
+  "description": "List revisions for a file",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "pageSize": {
+     "type": "number",
+     "description": "Max revisions to return (default 50, max 200)"
+    },
+    "pageToken": {
+     "type": "string",
+     "description": "Page token for pagination"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "restoreRevision",
+  "description": "Restore a file to a selected revision (creates a new head revision). Note: workspace files (Docs, Sheets, Slides) are restored via export/import and may lose some formatting.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Google Drive file ID"
+    },
+    "revisionId": {
+     "type": "string",
+     "description": "Revision ID to restore"
+    },
+    "confirm": {
+     "type": "boolean",
+     "description": "Safety flag. Must be true to execute restore."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId",
+    "revisionId"
+   ]
+  }
+ },
+ {
+  "name": "manage_accounts",
+  "description": "Manage connected Google accounts. action='list' shows all connected accounts (no secrets). action='add' starts an OAuth flow for a new account identified by account_id (alias). action='remove' deletes local tokens for an account. action='set_default' picks which account is used when tool calls omit the `account` parameter.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "enum": [
+      "list",
+      "add",
+      "remove",
+      "set_default"
+     ],
+     "description": "Which account-lifecycle operation to perform."
+    },
+    "account_id": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "Account alias. Required for add/remove/set_default. Must match /^[a-z0-9][a-z0-9_-]{0,31}$/ and not be reserved (e.g. 'default', 'all', '*'). Pass JSON null with set_default to clear the current default."
+    }
+   },
+   "required": [
+    "action"
+   ]
+  }
+ },
+ {
+  "name": "authGetStatus",
+  "description": "Show authentication/token status and scope diagnostics",
+  "schema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "authListScopes",
+  "description": "List configured/requested scopes and currently granted scopes",
+  "schema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "authTestFileAccess",
+  "description": "Run auth diagnostics against Drive API/file access",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "Optional file ID for targeted access check"
+    }
+   }
+  }
+ },
+ {
+  "name": "createShortcut",
+  "description": "Create a shortcut (link) to a file or folder in Google Drive. Useful for referencing the same document from multiple locations without duplicating it.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "targetFileId": {
+     "type": "string",
+     "description": "The file or folder ID (not a path) to create a shortcut to"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "ID or path of the folder where the shortcut will be created"
+    },
+    "shortcutName": {
+     "type": "string",
+     "description": "Custom name for the shortcut (defaults to original file name)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "targetFileId"
+   ]
+  }
+ },
+ {
+  "name": "lockFile",
+  "description": "Lock a file to prevent editing by setting content restrictions. The file remains readable but cannot be modified until unlocked.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "ID of the file to lock"
+    },
+    "reason": {
+     "type": "string",
+     "description": "Reason for locking the file (shown to users who try to edit)"
+    },
+    "ownerRestricted": {
+     "type": "boolean",
+     "description": "If true, only the file owner can unlock the file (default: false)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "unlockFile",
+  "description": "Unlock a previously locked file by removing content restrictions, restoring full edit access.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "fileId": {
+     "type": "string",
+     "description": "ID of the file to unlock"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "fileId"
+   ]
+  }
+ },
+ {
+  "name": "createGoogleDoc",
+  "description": "Create a new Google Doc",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Doc name"
+    },
+    "content": {
+     "type": "string",
+     "description": "Doc content"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Parent folder ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "name",
+    "content"
+   ]
+  }
+ },
+ {
+  "name": "createDocFromHTML",
+  "description": "Create a Google Doc from HTML content in a single Drive API call. HTML tags are converted to native Google Doc styles: <h1> \u2192 Heading 1, <h2> \u2192 Heading 2, <p> \u2192 Normal Text, <b> \u2192 bold, <i> \u2192 italic, <ul>/<ol> \u2192 lists, <table> \u2192 tables. Useful when you want native heading/list/table styling applied in one request instead of a createGoogleDoc call followed by per-paragraph formatGoogleDocParagraph requests.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "html": {
+     "type": "string",
+     "description": "HTML content. Use standard tags: <h1>, <h2>, <h3> for headings, <p> for body text, <b>/<i> for inline styles, <ul>/<ol> for lists, <table> for tables. Inline CSS styles are also supported (e.g., font-family, color, font-size)."
+    },
+    "name": {
+     "type": "string",
+     "description": "Document name in Google Drive"
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Parent folder ID or path. Defaults to root."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "html",
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "updateGoogleDoc",
+  "description": "Update an existing Google Doc (replaces all content). The replacement is one atomic batchUpdate, so a failure leaves the document unchanged rather than wiped. For multi-tab docs, specify tabId to replace a single tab's content; leaves other tabs untouched.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Doc ID"
+    },
+    "content": {
+     "type": "string",
+     "description": "New content"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to replace (from listDocumentTabs). If set, delete+insert run in a single atomic batchUpdate scoped to that tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "content"
+   ]
+  }
+ },
+ {
+  "name": "insertText",
+  "description": "Insert text at a specific index (surgical edit, doesn't replace whole file). Works on Google Docs and text/* files (e.g. text/plain, text/markdown). Index semantics differ by file type: Google Docs use the Docs API's 1-based structural position (includes structural elements); text files use a 0-based Unicode code point (character) offset into the file content. For multi-tab Google Docs, specify tabId to target a specific tab \u2014 tabId is not supported on text files.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The Google Doc or text file ID"
+    },
+    "text": {
+     "type": "string",
+     "description": "Text to insert"
+    },
+    "index": {
+     "type": "number",
+     "description": "Position to insert at. Google Docs: 1-based Docs API structural index. Text files: 0-based Unicode code point (character) offset. Provide exactly one of index or textToFind."
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Google Docs only: locate the insertion point by text instead of index (exact, case-sensitive match). Combine with position (before/after) and matchInstance. If the match ends at the document's final paragraph break, 'after' inserts just before that break."
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "position": {
+     "type": "string",
+     "enum": [
+      "before",
+      "after"
+     ],
+     "description": "Insert before or after the matched text (default: after). Only used with textToFind."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Google Docs only \u2014 Tab ID to insert into (from listDocumentTabs). If omitted, inserts into the first/default tab. Not supported on text files."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "text"
+   ]
+  }
+ },
+ {
+  "name": "deleteRange",
+  "description": "Delete content between start and end indices. Works on Google Docs and text/* files (e.g. text/plain, text/markdown). Index semantics differ by file type: Google Docs use the Docs API's 1-based structural position (includes structural elements); text files use 0-based Unicode code point (character) offsets into the file content. For multi-tab Google Docs, specify tabId to target a specific tab \u2014 tabId is not supported on text files.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The Google Doc or text file ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (inclusive). Google Docs: 1-based Docs API structural index. Text files: 0-based Unicode code point (character) offset. Provide startIndex+endIndex or textToFind."
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive). Google Docs: 1-based Docs API structural index. Text files: 0-based Unicode code point (character) offset."
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Google Docs only: delete the matched text instead of an index range (exact, case-sensitive match). Combine with matchInstance. A match that ends with the document's final paragraph break is trimmed to keep that break, since Docs does not allow deleting it."
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Google Docs only \u2014 Tab ID to delete from (from listDocumentTabs). If omitted, deletes from the first/default tab. Not supported on text files."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "readGoogleDoc",
+  "description": "Read content of a Google Doc with format options. Supports multi-tab documents. Text/markdown output leads with the document's revisionId \u2014 pass it as ifRevisionId on write tools for an optimistic lock.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "text",
+      "json",
+      "markdown"
+     ],
+     "description": "Output format (default: text)"
+    },
+    "maxLength": {
+     "type": "number",
+     "description": "Maximum characters to return"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Read a specific tab by ID (from listDocumentTabs). If omitted, all tabs are returned."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "readGoogleDocPaginated",
+  "description": "Read a portion of a Google Doc with pagination support. Use offset and limit to read large documents in chunks, avoiding output size limits.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "text",
+      "markdown"
+     ],
+     "description": "Output format (default: text)"
+    },
+    "offset": {
+     "type": "number",
+     "description": "Character offset into the output text, not raw doc characters (with format=markdown the title prefix counts). 0-based, default: 0. Pass the previous response's nextOffset to get the following page."
+    },
+    "limit": {
+     "type": "number",
+     "description": "Maximum characters to return per page (default: 50000, max: 80000; kept below the host's ~100K output cap to leave room for the JSON envelope and newline escaping)"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Read a specific tab by ID (from listDocumentTabs). If omitted, all tabs are returned."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "listDocumentTabs",
+  "description": "List all tabs in a Google Doc with their IDs and hierarchy",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "includeContent": {
+     "type": "boolean",
+     "description": "Include content summary (character count) for each tab"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "applyTextStyle",
+  "description": "Apply text formatting (bold, italic, color, etc.) to a range or found text. Use EITHER startIndex+endIndex OR textToFind for targeting.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based) - use with endIndex"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive) - use with startIndex"
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Text to find and format (alternative to indices)"
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Make text bold"
+    },
+    "italic": {
+     "type": "boolean",
+     "description": "Make text italic"
+    },
+    "underline": {
+     "type": "boolean",
+     "description": "Underline text"
+    },
+    "strikethrough": {
+     "type": "boolean",
+     "description": "Strikethrough text"
+    },
+    "fontSize": {
+     "type": "number",
+     "description": "Font size in points"
+    },
+    "fontFamily": {
+     "type": "string",
+     "description": "Font family name"
+    },
+    "foregroundColor": {
+     "type": "string",
+     "description": "Hex color (e.g., #FF0000)"
+    },
+    "backgroundColor": {
+     "type": "string",
+     "description": "Hex background color"
+    },
+    "linkUrl": {
+     "type": "string",
+     "description": "URL for hyperlink"
+    },
+    "baselineOffset": {
+     "type": "string",
+     "enum": [
+      "SUPERSCRIPT",
+      "SUBSCRIPT",
+      "NONE"
+     ],
+     "description": "Vertical text offset: SUPERSCRIPT or SUBSCRIPT. Use NONE to reset text to the normal baseline."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to format within (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "applyParagraphStyle",
+  "description": "Apply paragraph formatting \u2014 alignment, indents, spacing, named styles, borders (top/bottom/left/right/between), shading, and pagination controls. Use EITHER startIndex+endIndex OR textToFind OR indexWithinParagraph for targeting. The update styles EVERY paragraph overlapping the range, so one call over the whole body with removeBorders: [\"all\"] strips every paragraph border from a document.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based) - use with endIndex"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive) - use with startIndex"
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Text within the target paragraph"
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "indexWithinParagraph": {
+     "type": "number",
+     "description": "Any index within the target paragraph"
+    },
+    "alignment": {
+     "type": "string",
+     "enum": [
+      "START",
+      "END",
+      "CENTER",
+      "JUSTIFIED"
+     ],
+     "description": "Text alignment"
+    },
+    "indentStart": {
+     "type": "number",
+     "description": "Left indent in points"
+    },
+    "indentEnd": {
+     "type": "number",
+     "description": "Right indent in points"
+    },
+    "indentFirstLine": {
+     "type": "number",
+     "description": "First-line indent in points"
+    },
+    "spaceAbove": {
+     "type": "number",
+     "description": "Space above in points"
+    },
+    "spaceBelow": {
+     "type": "number",
+     "description": "Space below in points"
+    },
+    "namedStyleType": {
+     "type": "string",
+     "enum": [
+      "NORMAL_TEXT",
+      "TITLE",
+      "SUBTITLE",
+      "HEADING_1",
+      "HEADING_2",
+      "HEADING_3",
+      "HEADING_4",
+      "HEADING_5",
+      "HEADING_6"
+     ],
+     "description": "Named paragraph style"
+    },
+    "keepWithNext": {
+     "type": "boolean",
+     "description": "Keep with next paragraph"
+    },
+    "keepLinesTogether": {
+     "type": "boolean",
+     "description": "Keep all lines of the paragraph on one page"
+    },
+    "avoidWidowAndOrphan": {
+     "type": "boolean",
+     "description": "Avoid widow and orphan lines"
+    },
+    "pageBreakBefore": {
+     "type": "boolean",
+     "description": "Start the paragraph on a new page"
+    },
+    "borderTop": {
+     "type": "object",
+     "description": "Border above the paragraph. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderBottom": {
+     "type": "object",
+     "description": "Border below the paragraph (a horizontal rule). Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderLeft": {
+     "type": "object",
+     "description": "Border left of the paragraph. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderRight": {
+     "type": "object",
+     "description": "Border right of the paragraph. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderBetween": {
+     "type": "object",
+     "description": "Border between consecutive same-styled paragraphs. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "removeBorders": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "top",
+       "bottom",
+       "left",
+       "right",
+       "between",
+       "all"
+      ]
+     },
+     "description": "Border edges to clear at the paragraph level, so each falls back to the border its named style defines (usually none). Does not touch horizontalRule elements. The update applies to EVERY paragraph overlapping the target range, so removeBorders: [\"all\"] over the whole body strips every paragraph border in one call."
+    },
+    "shading": {
+     "type": "string",
+     "description": "Paragraph background color as hex (e.g., #F1F3F4)"
+    },
+    "removeShading": {
+     "type": "boolean",
+     "description": "Clear the paragraph background shading"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to format within (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleDocText",
+  "description": "Apply text formatting (bold, italic, font, color, links, superscript/subscript) to a range or found text in a Google Doc. Alias for applyTextStyle.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based) - use with endIndex"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive) - use with startIndex"
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Text to find and format (alternative to indices)"
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Make text bold"
+    },
+    "italic": {
+     "type": "boolean",
+     "description": "Make text italic"
+    },
+    "underline": {
+     "type": "boolean",
+     "description": "Underline text"
+    },
+    "strikethrough": {
+     "type": "boolean",
+     "description": "Strikethrough text"
+    },
+    "fontSize": {
+     "type": "number",
+     "description": "Font size in points"
+    },
+    "fontFamily": {
+     "type": "string",
+     "description": "Font family name"
+    },
+    "foregroundColor": {
+     "type": "string",
+     "description": "Hex color (e.g., #FF0000)"
+    },
+    "backgroundColor": {
+     "type": "string",
+     "description": "Hex background color"
+    },
+    "linkUrl": {
+     "type": "string",
+     "description": "URL for hyperlink"
+    },
+    "baselineOffset": {
+     "type": "string",
+     "enum": [
+      "SUPERSCRIPT",
+      "SUBSCRIPT",
+      "NONE"
+     ],
+     "description": "Vertical text offset: SUPERSCRIPT or SUBSCRIPT. Use NONE to reset text to the normal baseline."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to format within (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleDocParagraph",
+  "description": "Apply paragraph formatting (alignment, indentation, spacing, heading style, borders, shading) in a Google Doc. Alias for applyParagraphStyle.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based) - use with endIndex"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive) - use with startIndex"
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Text within the target paragraph"
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "indexWithinParagraph": {
+     "type": "number",
+     "description": "Any index within the target paragraph"
+    },
+    "alignment": {
+     "type": "string",
+     "enum": [
+      "START",
+      "END",
+      "CENTER",
+      "JUSTIFIED"
+     ],
+     "description": "Text alignment"
+    },
+    "indentStart": {
+     "type": "number",
+     "description": "Left indent in points"
+    },
+    "indentEnd": {
+     "type": "number",
+     "description": "Right indent in points"
+    },
+    "indentFirstLine": {
+     "type": "number",
+     "description": "First-line indent in points"
+    },
+    "spaceAbove": {
+     "type": "number",
+     "description": "Space above in points"
+    },
+    "spaceBelow": {
+     "type": "number",
+     "description": "Space below in points"
+    },
+    "namedStyleType": {
+     "type": "string",
+     "enum": [
+      "NORMAL_TEXT",
+      "TITLE",
+      "SUBTITLE",
+      "HEADING_1",
+      "HEADING_2",
+      "HEADING_3",
+      "HEADING_4",
+      "HEADING_5",
+      "HEADING_6"
+     ],
+     "description": "Named paragraph style"
+    },
+    "keepWithNext": {
+     "type": "boolean",
+     "description": "Keep with next paragraph"
+    },
+    "keepLinesTogether": {
+     "type": "boolean",
+     "description": "Keep all lines of the paragraph on one page"
+    },
+    "avoidWidowAndOrphan": {
+     "type": "boolean",
+     "description": "Avoid widow and orphan lines"
+    },
+    "pageBreakBefore": {
+     "type": "boolean",
+     "description": "Start the paragraph on a new page"
+    },
+    "borderTop": {
+     "type": "object",
+     "description": "Border above the paragraph. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderBottom": {
+     "type": "object",
+     "description": "Border below the paragraph (a horizontal rule). Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderLeft": {
+     "type": "object",
+     "description": "Border left of the paragraph. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderRight": {
+     "type": "object",
+     "description": "Border right of the paragraph. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderBetween": {
+     "type": "object",
+     "description": "Border between consecutive same-styled paragraphs. Omitted subfields default to a rendering border: color #000000, width 1pt, padding 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1)"
+      },
+      "padding": {
+       "type": "number",
+       "description": "Space between the border and the paragraph text, in points (default: 1)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "removeBorders": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "top",
+       "bottom",
+       "left",
+       "right",
+       "between",
+       "all"
+      ]
+     },
+     "description": "Border edges to clear at the paragraph level, so each falls back to the border its named style defines (usually none). Does not touch horizontalRule elements. The update applies to EVERY paragraph overlapping the target range, so removeBorders: [\"all\"] over the whole body strips every paragraph border in one call."
+    },
+    "shading": {
+     "type": "string",
+     "description": "Paragraph background color as hex (e.g., #F1F3F4)"
+    },
+    "removeShading": {
+     "type": "boolean",
+     "description": "Clear the paragraph background shading"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to format within (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "createParagraphBullets",
+  "description": "Add or remove bullet points / numbered lists on paragraphs in a Google Doc. Target paragraphs by startIndex+endIndex or textToFind. Use bulletPreset='NONE' to remove bullets.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based) - use with endIndex"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive) - use with startIndex"
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Text within the target paragraph(s) to bulletize"
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which instance of textToFind (default: 1)"
+    },
+    "bulletPreset": {
+     "type": "string",
+     "enum": [
+      "BULLET_DISC_CIRCLE_SQUARE",
+      "BULLET_DIAMONDX_ARROW3D_SQUARE",
+      "BULLET_CHECKBOX",
+      "BULLET_ARROW_DIAMOND_DISC",
+      "BULLET_STAR_CIRCLE_SQUARE",
+      "BULLET_ARROW3D_CIRCLE_SQUARE",
+      "BULLET_LEFTTRIANGLE_DIAMOND_DISC",
+      "NUMBERED_DECIMAL_ALPHA_ROMAN",
+      "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS",
+      "NUMBERED_DECIMAL_NESTED",
+      "NUMBERED_UPPERALPHA_ALPHA_ROMAN",
+      "NUMBERED_UPPERROMAN_UPPERALPHA_DECIMAL",
+      "NUMBERED_ZERODECIMAL_ALPHA_ROMAN",
+      "NONE"
+     ],
+     "description": "Bullet style preset. Use NONE to remove bullets. Default: BULLET_DISC_CIRCLE_SQUARE"
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to operate within (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "findAndReplaceInDoc",
+  "description": "Find and replace text across a Google Document. Dry-run mode counts matches exactly across body, tables, headers, footers, and footnotes. On zero matches the response explains the likeliest lookalike cause (non-breaking spaces, curly quotes, HTML entities, case). For multi-tab docs, specify tabId to scope replacements to a single tab. When replaceText contains a newline, the write is always locked to the revision its matches were located in \u2014 even without an explicit ifRevisionId \u2014 since the compiled batch targets indices from that read; a concurrent edit fails the call instead of landing at the wrong offsets.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "findText": {
+     "type": "string",
+     "description": "Text to find"
+    },
+    "replaceText": {
+     "type": "string",
+     "description": "Replacement text"
+    },
+    "matchCase": {
+     "type": "boolean",
+     "description": "Case-sensitive match (default: false)"
+    },
+    "dryRun": {
+     "type": "boolean",
+     "description": "Only count matches, do not modify the document (default: false). Respects tabId scoping."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to scope replacements to (from listDocumentTabs). If omitted, replaces across all tabs."
+    },
+    "expectedCount": {
+     "type": "number",
+     "description": "Optional safety guard: the exact number of occurrences you expect to replace. Counted before writing; on a mismatch the call aborts without modifying the document (catches substring collisions and stale assumptions). Costs one extra document read per call, and a zero-match result costs one more to diagnose the likeliest cause \u2014 this tool is no longer a single API request when the guard is set."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "findText",
+    "replaceText"
+   ]
+  }
+ },
+ {
+  "name": "listComments",
+  "description": "List all comments in a Google Document",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "includeDeleted": {
+     "type": "boolean",
+     "description": "Whether to include deleted comments (default: false)"
+    },
+    "pageSize": {
+     "type": "number",
+     "description": "Max comments to return (1-100, default: 100)"
+    },
+    "pageToken": {
+     "type": "string",
+     "description": "Token for next page of results"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "getComment",
+  "description": "Get a specific comment with its full thread of replies",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "commentId": {
+     "type": "string",
+     "description": "The comment ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "commentId"
+   ]
+  }
+ },
+ {
+  "name": "addComment",
+  "description": "Add a comment quoting a text range, targeted by startIndex+endIndex or by textToFind. The comment appears in the document's comment panel and records the quoted passage. Google Docs does not support margin-anchored comments through any public API, so the comment is unanchored by design; this is a platform limit, not a failure.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based; or use textToFind)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive; or use textToFind)"
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Quote this exact text instead of using indices (case-sensitive)"
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which occurrence of textToFind to quote (1-based, default 1)"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Tab ID for multi-tab documents (defaults to the document body)"
+    },
+    "commentText": {
+     "type": "string",
+     "description": "The comment content"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "commentText"
+   ]
+  }
+ },
+ {
+  "name": "replyToComment",
+  "description": "Add a reply to an existing comment",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "commentId": {
+     "type": "string",
+     "description": "The comment ID to reply to"
+    },
+    "replyText": {
+     "type": "string",
+     "description": "The reply content"
+    },
+    "resolve": {
+     "type": "boolean",
+     "description": "Set to true to resolve the comment thread after replying (default: false)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "commentId",
+    "replyText"
+   ]
+  }
+ },
+ {
+  "name": "deleteComment",
+  "description": "Delete a comment from the document",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "commentId": {
+     "type": "string",
+     "description": "The comment ID to delete"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "commentId"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleDocContent",
+  "description": "Get content of a Google Doc with text indices for formatting",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "includeFormatting": {
+     "type": "boolean",
+     "description": "Include font, style, color, and baseline info for each text span, plus one \u00b6 line per paragraph with non-default paragraph styles (named style, alignment, visible borders, shading) over its real index span (default: false)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleDocContentPaginated",
+  "description": "Get a portion of a Google Doc with text indices for formatting, with pagination support. Use offset and limit to read large documents in chunks.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "includeFormatting": {
+     "type": "boolean",
+     "description": "Include font, style, color, and baseline info for each text span, plus one \u00b6 line per paragraph with non-default paragraph styles (named style, alignment, visible borders, shading) over its real index span (default: false)"
+    },
+    "offset": {
+     "type": "number",
+     "description": "Character offset into the formatted indexed output (not raw doc characters). 0-based, default: 0. Pass the previous response's nextOffset to get the following page."
+    },
+    "limit": {
+     "type": "number",
+     "description": "Maximum characters to return per page (default: 50000, max: 80000; kept below the host's ~100K output cap to leave room for the JSON envelope and newline escaping). The page end is snapped back to a line boundary where possible; a single line longer than limit is hard-cut to guarantee forward progress."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleDocImage",
+  "description": "Fetch the bytes of an inline image embedded in a Google Doc, keyed by its inline object ID. Returns a native image the model can see (or base64). The doc is re-fetched so the underlying image URL is always fresh \u2014 pass the objectId, never a raw contentUri (those expire). Inline images only; floating/anchored images are not supported.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "inlineObjectId": {
+     "type": "string",
+     "description": "The inline object ID shown in readGoogleDoc / getGoogleDocContent image placeholders (the objectId=... value, e.g. \"kix.abc123\")"
+    },
+    "outputFormat": {
+     "type": "string",
+     "enum": [
+      "image",
+      "base64"
+     ],
+     "description": "\"image\" (default) returns a native MCP image block the model can view; \"base64\" returns a JSON envelope { inlineObjectId, mimeType, byteLength, dataBase64 } for programmatic use (forwarding, save-to-disk)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "inlineObjectId"
+   ]
+  }
+ },
+ {
+  "name": "insertTable",
+  "description": "Insert a new table with the specified dimensions at a given index. For multi-tab docs, specify tabId to target a specific tab.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "rows": {
+     "type": "number",
+     "description": "Number of rows for the new table"
+    },
+    "columns": {
+     "type": "number",
+     "description": "Number of columns for the new table"
+    },
+    "index": {
+     "type": "number",
+     "description": "The index (1-based) where the table should be inserted"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to insert the table into (from listDocumentTabs). If omitted, inserts into the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "rows",
+    "columns",
+    "index"
+   ]
+  }
+ },
+ {
+  "name": "editTableCell",
+  "description": "Edit the content and/or style of a specific table cell. Requires knowing the table start index. For multi-tab docs, specify tabId to target a table in a specific tab.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "tableStartIndex": {
+     "type": "number",
+     "description": "The starting index of the TABLE element"
+    },
+    "rowIndex": {
+     "type": "number",
+     "description": "Row index (0-based)"
+    },
+    "columnIndex": {
+     "type": "number",
+     "description": "Column index (0-based)"
+    },
+    "textContent": {
+     "type": "string",
+     "description": "New text content for the cell (replaces existing)"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Make text bold"
+    },
+    "italic": {
+     "type": "boolean",
+     "description": "Make text italic"
+    },
+    "fontSize": {
+     "type": "number",
+     "description": "Font size in points"
+    },
+    "alignment": {
+     "type": "string",
+     "enum": [
+      "START",
+      "CENTER",
+      "END",
+      "JUSTIFIED"
+     ],
+     "description": "Text alignment"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID containing the table (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "tableStartIndex",
+    "rowIndex",
+    "columnIndex"
+   ]
+  }
+ },
+ {
+  "name": "styleDocTable",
+  "description": "Style a Docs table in one atomic call: cell borders/background/padding/content alignment (whole table via tableStartLocation, or a cell range subset), fixed column widths, and minimum row heights. Get the real tableStartIndex from the table span line readGoogleDoc or getGoogleDocContent prints (tableStartIndex=N) \u2014 never compute it from text offsets. removeBorders: [\"all\"] unboxes the table (width-0 borders). The API resolves shared edges by applying border updates right-to-left then bottom-to-top.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "tableStartIndex": {
+     "type": "number",
+     "description": "Start index of the TABLE element, as printed by readGoogleDoc / getGoogleDocContent on the table's span line (tableStartIndex=N)"
+    },
+    "rowIndex": {
+     "type": "number",
+     "description": "Optional cell-subset targeting: first row (0-based); needs columnIndex too"
+    },
+    "columnIndex": {
+     "type": "number",
+     "description": "Optional cell-subset targeting: first column (0-based); needs rowIndex too"
+    },
+    "rowSpan": {
+     "type": "number",
+     "description": "Rows in the targeted cell range (default: 1)"
+    },
+    "columnSpan": {
+     "type": "number",
+     "description": "Columns in the targeted cell range (default: 1)"
+    },
+    "backgroundColor": {
+     "type": "string",
+     "description": "Cell background color as hex (e.g., #F1F3F4)"
+    },
+    "removeBackground": {
+     "type": "boolean",
+     "description": "Clear the cell background color"
+    },
+    "contentAlignment": {
+     "type": "string",
+     "enum": [
+      "TOP",
+      "MIDDLE",
+      "BOTTOM"
+     ],
+     "description": "Vertical content alignment within cells"
+    },
+    "padding": {
+     "type": "number",
+     "description": "Cell padding on all four edges, in points"
+    },
+    "borderTop": {
+     "type": "object",
+     "description": "Cell top border. Omitted subfields default to a rendering border: color #000000, width 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1; 0 = invisible)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderBottom": {
+     "type": "object",
+     "description": "Cell bottom border. Omitted subfields default to a rendering border: color #000000, width 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1; 0 = invisible)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderLeft": {
+     "type": "object",
+     "description": "Cell left border. Omitted subfields default to a rendering border: color #000000, width 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1; 0 = invisible)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "borderRight": {
+     "type": "object",
+     "description": "Cell right border. Omitted subfields default to a rendering border: color #000000, width 1pt, SOLID.",
+     "properties": {
+      "color": {
+       "type": "string",
+       "description": "Hex color (e.g., #FF0000; default #000000)"
+      },
+      "width": {
+       "type": "number",
+       "description": "Line width in points (default: 1; 0 = invisible)"
+      },
+      "dashStyle": {
+       "type": "string",
+       "enum": [
+        "SOLID",
+        "DOT",
+        "DASH"
+       ],
+       "description": "Line style (default: SOLID)"
+      }
+     }
+    },
+    "removeBorders": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "enum": [
+       "top",
+       "bottom",
+       "left",
+       "right",
+       "all"
+      ]
+     },
+     "description": "Border edges to clear via width-0 borders. [\"all\"] over the whole table = unbox it in one call"
+    },
+    "columnIndices": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Columns (0-based) for columnWidth; omit for all columns"
+    },
+    "columnWidth": {
+     "type": "number",
+     "description": "Fixed column width in points (minimum 5)"
+    },
+    "rowIndices": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Rows (0-based) for minRowHeight; omit for all rows"
+    },
+    "minRowHeight": {
+     "type": "number",
+     "description": "Minimum row height in points"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID containing the table (from listDocumentTabs). If omitted, operates on the first/default tab."
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "tableStartIndex"
+   ]
+  }
+ },
+ {
+  "name": "insertImageFromUrl",
+  "description": "Insert an inline image into a Google Document from a publicly accessible URL",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "imageUrl": {
+     "type": "string",
+     "description": "Publicly accessible URL to the image"
+    },
+    "index": {
+     "type": "number",
+     "description": "The index (1-based) where the image should be inserted"
+    },
+    "width": {
+     "type": "number",
+     "description": "Width of the image in points"
+    },
+    "height": {
+     "type": "number",
+     "description": "Height of the image in points"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "imageUrl",
+    "index"
+   ]
+  }
+ },
+ {
+  "name": "insertLocalImage",
+  "description": "Upload a local image file to Google Drive and insert it into a Google Document",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "localImagePath": {
+     "type": "string",
+     "description": "Absolute path to the local image file"
+    },
+    "index": {
+     "type": "number",
+     "description": "The index (1-based) where the image should be inserted"
+    },
+    "width": {
+     "type": "number",
+     "description": "Width of the image in points"
+    },
+    "height": {
+     "type": "number",
+     "description": "Height of the image in points"
+    },
+    "uploadToSameFolder": {
+     "type": "boolean",
+     "description": "Upload to same folder as document (default: true)"
+    },
+    "makePublic": {
+     "type": "boolean",
+     "description": "Make uploaded image publicly accessible (anyone with the link can view). Set to true if the Docs API cannot access the image through the authenticated user's permissions. Default: false"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "localImagePath",
+    "index"
+   ]
+  }
+ },
+ {
+  "name": "listGoogleDocs",
+  "description": "Lists Google Documents from your Google Drive with optional filtering.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "maxResults": {
+     "type": "integer",
+     "description": "Maximum number of documents to return (1-100)."
+    },
+    "query": {
+     "type": "string",
+     "description": "Search query to filter documents by name or content."
+    },
+    "orderBy": {
+     "type": "string",
+     "enum": [
+      "modifiedTime desc",
+      "modifiedTime",
+      "createdTime desc",
+      "createdTime",
+      "recency desc",
+      "recency",
+      "name",
+      "name_natural"
+     ],
+     "description": "Sort order for results. Keys without 'desc' sort ascending, so 'modifiedTime' is oldest-first.",
+     "default": "modifiedTime desc"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "getDocumentInfo",
+  "description": "Gets detailed information about a specific Google Document.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The ID of the Google Document (from the URL)."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleDocStyleSummary",
+  "description": "Compact style inventory of a whole document in a few hundred tokens: fonts with their size ladders, named-style counts, text colors, bordered and shaded paragraph locations, a table inventory with real index ranges, and the heading outline. The cheap first read before any formatting work, in place of pulling the full document JSON to answer style questions. Counts cover every tab; locations are prefixed with the tab title on a multi-tab document, since index spaces restart per tab. Reports the document's revisionId, so the same read that gives you the indices gives you the lock to pass as ifRevisionId on the write.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Summarize only this tab (from listDocumentTabs). If omitted, covers every tab."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "describeGoogleDocRange",
+  "description": "Style probe for one spot: the paragraph styles (named style, alignment, borders, shading, indents, spacing, bullets) and text runs (font, size, bold/italic/underline, colors, links) overlapping a range, with the real document index of every paragraph and run so the result feeds straight into applyParagraphStyle or applyTextStyle. Target it with startIndex (optionally endIndex) or with textToFind, not both. Describes one tab's body; headers, footers, and footnotes are separate index spaces and are not included. Reports the document's revisionId, so the same read that gives you the indices gives you the lock to pass as ifRevisionId on the write.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "The document ID"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (1-based). Use this or textToFind."
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (exclusive). Defaults to startIndex + 1. Only with startIndex."
+    },
+    "textToFind": {
+     "type": "string",
+     "description": "Describe the styling at this exact text (case-sensitive). Use this or startIndex."
+    },
+    "matchInstance": {
+     "type": "number",
+     "description": "Which occurrence of textToFind (1-based, default 1)"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab to probe (from listDocumentTabs). If omitted, uses the first/default tab."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "addDocumentTab",
+  "description": "Add a new tab in a Google Doc",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "title": {
+     "type": "string",
+     "description": "Tab title"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "title"
+   ]
+  }
+ },
+ {
+  "name": "renameDocumentTab",
+  "description": "Rename an existing Google Doc tab",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Tab ID"
+    },
+    "title": {
+     "type": "string",
+     "description": "New tab title"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "tabId",
+    "title"
+   ]
+  }
+ },
+ {
+  "name": "insertSmartChip",
+  "description": "Insert a person smart chip (mention) at a document index. Only person chips are supported by the Docs API; date and file chips are read-only.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "index": {
+     "type": "number",
+     "description": "Insertion index (1-based)"
+    },
+    "chipType": {
+     "type": "string",
+     "enum": [
+      "person"
+     ],
+     "description": "Smart chip type (only 'person' is supported)"
+    },
+    "personEmail": {
+     "type": "string",
+     "description": "Email address for the person mention"
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to insert into (from listDocumentTabs). If omitted, inserts into the first/default tab."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId",
+    "index",
+    "chipType",
+    "personEmail"
+   ]
+  }
+ },
+ {
+  "name": "readSmartChips",
+  "description": "Read smart chip-like elements (person mentions, rich links, date chips) from the default tab of a document",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "createFootnote",
+  "description": "Create a footnote in a Google Doc. Footnotes cannot be inserted inside equations, headers, footers, or other footnotes. For multi-tab docs, specify tabId to target a specific tab.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "documentId": {
+     "type": "string",
+     "description": "Document ID"
+    },
+    "index": {
+     "type": "number",
+     "description": "1-based character index where the footnote reference should be inserted"
+    },
+    "endOfSegment": {
+     "type": "boolean",
+     "description": "If true, insert footnote at the end of the document body (use instead of index)"
+    },
+    "content": {
+     "type": "string",
+     "description": "Optional text content for the footnote body"
+    },
+    "ifRevisionId": {
+     "type": "string",
+     "description": "Optional optimistic lock: a revisionId from readGoogleDoc, getGoogleDocContent, getGoogleDocContentPaginated, or getDocumentInfo. The write fails cleanly if the document changed since that read. Valid for 24 hours, and only for the account that read it. Google Docs only."
+    },
+    "tabId": {
+     "type": "string",
+     "description": "Optional. Tab ID to insert the footnote into (from listDocumentTabs). If omitted, inserts into the first/default tab."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "documentId"
+   ]
+  }
+ },
+ {
+  "name": "createGoogleSheet",
+  "description": "Create a new Google Sheet. By default uses RAW mode which stores values as-is. Set valueInputOption to 'USER_ENTERED' only when you need formulas to be evaluated.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Sheet name"
+    },
+    "data": {
+     "type": "array",
+     "description": "Data as array of arrays",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Parent folder ID (defaults to root)"
+    },
+    "valueInputOption": {
+     "type": "string",
+     "enum": [
+      "RAW",
+      "USER_ENTERED"
+     ],
+     "description": "RAW (default): Values stored exactly as provided - formulas stored as text strings. Safe for untrusted data. USER_ENTERED: Values parsed like spreadsheet UI - formulas (=SUM, =IF, etc.) are evaluated. SECURITY WARNING: USER_ENTERED can execute formulas, only use with trusted data, never with user-provided input that could contain malicious formulas like =IMPORTDATA() or =IMPORTRANGE()."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "name",
+    "data"
+   ]
+  }
+ },
+ {
+  "name": "updateGoogleSheet",
+  "description": "Update an existing Google Sheet. By default uses RAW mode which stores values as-is. Set valueInputOption to 'USER_ENTERED' only when you need formulas to be evaluated.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Sheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to update (e.g., 'Sheet1!A1:C10')"
+    },
+    "data": {
+     "type": "array",
+     "description": "2D array of values to write",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "valueInputOption": {
+     "type": "string",
+     "enum": [
+      "RAW",
+      "USER_ENTERED"
+     ],
+     "description": "RAW (default): Values stored exactly as provided - formulas stored as text strings. Safe for untrusted data. USER_ENTERED: Values parsed like spreadsheet UI - formulas (=SUM, =IF, etc.) are evaluated. SECURITY WARNING: USER_ENTERED can execute formulas, only use with trusted data, never with user-provided input that could contain malicious formulas like =IMPORTDATA() or =IMPORTRANGE()."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "data"
+   ]
+  }
+ },
+ {
+  "name": "batchUpdateGoogleSheetValues",
+  "description": "Write many ranges in ONE call via spreadsheets.values.batchUpdate. Ranges may sit on different sheets of the same spreadsheet. Prefer this over repeated updateGoogleSheet calls whenever more than one range changes: N separate writes cost N round trips and N units of the per-minute write quota, while one batch costs one of each.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Sheet ID"
+    },
+    "updates": {
+     "type": "array",
+     "description": "Ranges to write, each a {range, values} pair. The API does not document precedence for overlapping ranges, so do not overlap them.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "range": {
+        "type": "string",
+        "description": "Range to update (e.g., 'Sheet1!A1:C10')"
+       },
+       "values": {
+        "type": "array",
+        "description": "2D array of values to write into this range",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "required": [
+       "range",
+       "values"
+      ]
+     }
+    },
+    "valueInputOption": {
+     "type": "string",
+     "enum": [
+      "RAW",
+      "USER_ENTERED"
+     ],
+     "description": "Applies to every range in the batch. RAW (default): values stored exactly as provided - formulas stored as text strings. Safe for untrusted data. USER_ENTERED: values parsed like the spreadsheet UI - formulas (=SUM, =IF, etc.) are evaluated. SECURITY WARNING: USER_ENTERED can execute formulas, only use with trusted data, never with user-provided input that could contain malicious formulas like =IMPORTDATA() or =IMPORTRANGE()."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "updates"
+   ]
+  }
+ },
+ {
+  "name": "updateGoogleSheetIfUnchanged",
+  "description": "Write cell values only if the guarded area has not changed since you read it, and get back what was overwritten so the change can be undone. Call once with dryRun:true to obtain the fingerprint, then again passing it as expectedFingerprint. IMPORTANT: this is optimistic and NOT atomic. The Sheets API has no compare-and-swap - unlike Docs, where ifRevisionId is enforced by the API itself - so the check happens in this server, and a write landing in the gap between the read and the write (well under a second) is not caught. It catches the case that actually happens: the model changed since you last looked. To undo a write, call again with updates set to the returned preImage and expectedFingerprint set to the returned postFingerprint - nothing else, since guardRanges defaults to the ranges in updates and preImage already carries exactly the ranges that were written. Any cell listed in the returned hazards cannot be restored by feeding preImage back: updates carries strings, so re-writing the string re-interprets it as a formula, a number or a boolean and the cell changes type. Its native userEnteredValue is returned so that you can restore that one cell outside this server - through the Sheets API's own updateCells, or by hand - so an undo that touches a hazard cell needs that cell handled separately. The hazard list is deliberately not exhaustive: text kept as text via a leading apostrophe is only flagged when it reads as a formula, a number, or TRUE/FALSE - date-shaped text (e.g. '2024-01-01') is not detected.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "updates": {
+     "type": "array",
+     "description": "Ranges to write, ValueRange-shaped, same as batchUpdateGoogleSheetValues. Each one must name a bounded rectangle - a single cell, or both corners given as in \"Sheet1!A2:C50\". An open-ended range (\"Sheet1!A2:C\", \"A:C\", \"5:9\") or a bare sheet name is refused, because the returned preImage and postFingerprint would then describe a different area than the one actually written. guardRanges may still be open-ended.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "range": {
+        "type": "string",
+        "description": "A1 range, e.g. \"'Entity Assumptions'!C52:E52\""
+       },
+       "values": {
+        "type": "array",
+        "description": "Rows of cell values",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "required": [
+       "range",
+       "values"
+      ]
+     }
+    },
+    "guardRanges": {
+     "type": "array",
+     "description": "Ranges whose contents must be unchanged. Defaults to the ranges in updates. They need NOT cover the writes - guarding a source block while writing a summary elsewhere is a valid pattern - but then the guard says nothing about what you are overwriting.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "expectedFingerprint": {
+     "type": "string",
+     "description": "The fingerprint returned by a previous dryRun call. Required unless dryRun is true."
+    },
+    "valueInputOption": {
+     "type": "string",
+     "enum": [
+      "RAW",
+      "USER_ENTERED"
+     ],
+     "description": "USER_ENTERED (default) parses formulas; RAW stores them as text. SECURITY: USER_ENTERED evaluates formulas, so never use it with untrusted input."
+    },
+    "dryRun": {
+     "type": "boolean",
+     "description": "Write nothing; return the current fingerprint, the guarded contents and what would be written. This is how the first fingerprint is obtained."
+    },
+    "maxCells": {
+     "type": "number",
+     "description": "Budget for the guarded contents returned on a dryRun or a refusal (default 2000)"
+    },
+    "maxBytes": {
+     "type": "number",
+     "description": "Byte budget for the same (default 131072)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "updates"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleSheetContent",
+  "description": "Get content of a Google Sheet with cell information. Each row is returned as 'Row N: ' followed by that row's cells separated by tab characters. Returns displayed values by default; set valueRenderOption to 'FORMULA' to read the underlying formulas (e.g. '=SUM(A1:A10)') instead of their results, or 'UNFORMATTED_VALUE' for raw numbers without display formatting. Under UNFORMATTED_VALUE a date or time cell comes back as a spreadsheet serial number (e.g. 45678), not a date string.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to get (e.g., 'Sheet1!A1:C10')"
+    },
+    "valueRenderOption": {
+     "type": "string",
+     "description": "How values are returned: FORMATTED_VALUE (as displayed, default), UNFORMATTED_VALUE (raw values; dates and times come back as serial numbers, not date strings), FORMULA (the formula behind each cell)",
+     "enum": [
+      "FORMATTED_VALUE",
+      "UNFORMATTED_VALUE",
+      "FORMULA"
+     ],
+     "default": "FORMATTED_VALUE"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleSheetCells",
+  "description": "Read Google Sheets cells as structured data instead of joined text: each cell comes back with its own absolute A1 address, and with the formula the user entered AND the value it evaluates to, in one call. Reads several ranges at once and returns them separately. Use getGoogleSheetContent for a quick human-readable dump of one range. Use this tool whenever the result will be written back, compared to a formula, or spans several ranges.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "ranges": {
+     "type": "array",
+     "description": "A1 ranges to read, e.g. [\"'Entity Assumptions'!B52:E52\", \"'Mgmt Fees Calc'!C6:EB13\"]. Returned separately, in this order, each with its own coordinates.",
+     "items": {
+      "type": "string"
+     }
+    },
+    "fields": {
+     "type": "array",
+     "description": "CellData fields to return. Default ['userEnteredValue','effectiveValue','formattedValue'] gives the formula (userEnteredValue.formulaValue) together with its computed result (effectiveValue, or effectiveValue.errorValue for #REF!/#DIV/0!).",
+     "items": {
+      "type": "string",
+      "enum": [
+       "userEnteredValue",
+       "effectiveValue",
+       "formattedValue",
+       "note",
+       "dataValidation",
+       "userEnteredFormat",
+       "effectiveFormat",
+       "hyperlink",
+       "textFormatRuns"
+      ]
+     }
+    },
+    "sheetMetadata": {
+     "type": "array",
+     "description": "Per-sheet extras returned once per sheet under `sheets`. `merges`, `frozen` and `dimensionGroups` cover the whole sheet (merges are reported at full extent even when they leave the range). `hiddenRows`, `hiddenColumns` and `dimensionSizes` cover only the rows and columns inside the requested ranges.",
+     "items": {
+      "type": "string",
+      "enum": [
+       "merges",
+       "hiddenRows",
+       "hiddenColumns",
+       "frozen",
+       "dimensionGroups",
+       "dimensionSizes"
+      ]
+     }
+    },
+    "includeEmpty": {
+     "type": "boolean",
+     "description": "Return cells that have none of the requested fields as {a1, empty: true}. Default false - addresses are explicit, so gaps are unambiguous."
+    },
+    "maxCells": {
+     "type": "number",
+     "description": "Cell budget for the whole response (default 2000). On overflow the read stops at a row boundary and returns truncated:true plus nextRanges."
+    },
+    "maxBytes": {
+     "type": "number",
+     "description": "Byte budget for the serialized cells (default 131072), measured on this tool's output. With the default fields, formula-heavy ranges hit this before maxCells, at roughly 1000 cells."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "ranges"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleSheetCells",
+  "description": "Format cells in a Google Sheet (background, borders, alignment)",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to format (e.g., 'A1:C10')"
+    },
+    "backgroundColor": {
+     "type": "object",
+     "description": "Background color (RGB values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      }
+     }
+    },
+    "horizontalAlignment": {
+     "type": "string",
+     "description": "Horizontal alignment",
+     "enum": [
+      "LEFT",
+      "CENTER",
+      "RIGHT"
+     ]
+    },
+    "verticalAlignment": {
+     "type": "string",
+     "description": "Vertical alignment",
+     "enum": [
+      "TOP",
+      "MIDDLE",
+      "BOTTOM"
+     ]
+    },
+    "wrapStrategy": {
+     "type": "string",
+     "description": "Text wrapping",
+     "enum": [
+      "OVERFLOW_CELL",
+      "CLIP",
+      "WRAP"
+     ]
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleSheetText",
+  "description": "Apply text formatting to cells in a Google Sheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to format (e.g., 'A1:C10')"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Make text bold"
+    },
+    "italic": {
+     "type": "boolean",
+     "description": "Make text italic"
+    },
+    "strikethrough": {
+     "type": "boolean",
+     "description": "Strikethrough text"
+    },
+    "underline": {
+     "type": "boolean",
+     "description": "Underline text"
+    },
+    "fontSize": {
+     "type": "number",
+     "description": "Font size in points"
+    },
+    "fontFamily": {
+     "type": "string",
+     "description": "Font family name"
+    },
+    "foregroundColor": {
+     "type": "object",
+     "description": "Text color (RGB values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      }
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleSheetNumbers",
+  "description": "Apply number formatting to cells in a Google Sheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to format (e.g., 'A1:C10')"
+    },
+    "pattern": {
+     "type": "string",
+     "description": "Number format pattern (e.g., '#,##0.00', 'yyyy-mm-dd', '$#,##0.00', '0.00%')"
+    },
+    "type": {
+     "type": "string",
+     "description": "Format type",
+     "enum": [
+      "NUMBER",
+      "CURRENCY",
+      "PERCENT",
+      "DATE",
+      "TIME",
+      "DATE_TIME",
+      "SCIENTIFIC"
+     ]
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "pattern"
+   ]
+  }
+ },
+ {
+  "name": "setGoogleSheetBorders",
+  "description": "Set borders for cells in a Google Sheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to format (e.g., 'A1:C10')"
+    },
+    "style": {
+     "type": "string",
+     "description": "Border style",
+     "enum": [
+      "SOLID",
+      "DASHED",
+      "DOTTED",
+      "DOUBLE"
+     ]
+    },
+    "width": {
+     "type": "number",
+     "description": "Border width (1-3)"
+    },
+    "color": {
+     "type": "object",
+     "description": "Border color (RGB values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      }
+     }
+    },
+    "top": {
+     "type": "boolean",
+     "description": "Apply to top border"
+    },
+    "bottom": {
+     "type": "boolean",
+     "description": "Apply to bottom border"
+    },
+    "left": {
+     "type": "boolean",
+     "description": "Apply to left border"
+    },
+    "right": {
+     "type": "boolean",
+     "description": "Apply to right border"
+    },
+    "innerHorizontal": {
+     "type": "boolean",
+     "description": "Apply to inner horizontal borders"
+    },
+    "innerVertical": {
+     "type": "boolean",
+     "description": "Apply to inner vertical borders"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "style"
+   ]
+  }
+ },
+ {
+  "name": "mergeGoogleSheetCells",
+  "description": "Merge cells in a Google Sheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to merge (e.g., 'A1:C3')"
+    },
+    "mergeType": {
+     "type": "string",
+     "description": "Merge type",
+     "enum": [
+      "MERGE_ALL",
+      "MERGE_COLUMNS",
+      "MERGE_ROWS"
+     ]
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "mergeType"
+   ]
+  }
+ },
+ {
+  "name": "addGoogleSheetConditionalFormat",
+  "description": "Add conditional formatting to a Google Sheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "Range to apply formatting (e.g., 'A1:C10')"
+    },
+    "condition": {
+     "type": "object",
+     "description": "Condition configuration",
+     "properties": {
+      "type": {
+       "type": "string",
+       "description": "Condition type",
+       "enum": [
+        "NUMBER_GREATER",
+        "NUMBER_LESS",
+        "TEXT_CONTAINS",
+        "TEXT_STARTS_WITH",
+        "TEXT_ENDS_WITH",
+        "CUSTOM_FORMULA"
+       ]
+      },
+      "value": {
+       "type": "string",
+       "description": "Value to compare or formula"
+      }
+     }
+    },
+    "format": {
+     "type": "object",
+     "description": "Format to apply when condition is true",
+     "properties": {
+      "backgroundColor": {
+       "type": "object",
+       "properties": {
+        "red": {
+         "type": "number"
+        },
+        "green": {
+         "type": "number"
+        },
+        "blue": {
+         "type": "number"
+        }
+       }
+      },
+      "textFormat": {
+       "type": "object",
+       "properties": {
+        "bold": {
+         "type": "boolean"
+        },
+        "foregroundColor": {
+         "type": "object",
+         "properties": {
+          "red": {
+           "type": "number"
+          },
+          "green": {
+           "type": "number"
+          },
+          "blue": {
+           "type": "number"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "condition",
+    "format"
+   ]
+  }
+ },
+ {
+  "name": "getSpreadsheetInfo",
+  "description": "Gets detailed information about a Google Spreadsheet including all sheets/tabs",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "The ID of the Google Spreadsheet (from the URL)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId"
+   ]
+  }
+ },
+ {
+  "name": "appendSpreadsheetRows",
+  "description": "Appends rows of data to the end of a sheet in a Google Spreadsheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "The ID of the Google Spreadsheet (from the URL)"
+    },
+    "range": {
+     "type": "string",
+     "description": "A1 notation range indicating where to append (e.g., 'A1' or 'Sheet1!A1'). Data will be appended starting from this range."
+    },
+    "values": {
+     "type": "array",
+     "description": "2D array of values to append. Each inner array represents a row.",
+     "items": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    },
+    "valueInputOption": {
+     "type": "string",
+     "description": "How input data should be interpreted (RAW or USER_ENTERED)",
+     "enum": [
+      "RAW",
+      "USER_ENTERED"
+     ],
+     "default": "USER_ENTERED"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "values"
+   ]
+  }
+ },
+ {
+  "name": "addSpreadsheetSheet",
+  "description": "Adds a new sheet/tab to an existing Google Spreadsheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "The ID of the Google Spreadsheet (from the URL)"
+    },
+    "sheetTitle": {
+     "type": "string",
+     "description": "Title for the new sheet/tab"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetTitle"
+   ]
+  }
+ },
+ {
+  "name": "addSheet",
+  "description": "Alias for addSpreadsheetSheet (adds a new sheet/tab)",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "title": {
+     "type": "string",
+     "description": "Title for the new sheet/tab"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "title"
+   ]
+  }
+ },
+ {
+  "name": "listSheets",
+  "description": "List tabs/sheets in a Google Spreadsheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId"
+   ]
+  }
+ },
+ {
+  "name": "renameSheet",
+  "description": "Rename a sheet/tab by sheetId",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID"
+    },
+    "newTitle": {
+     "type": "string",
+     "description": "New title"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "newTitle"
+   ]
+  }
+ },
+ {
+  "name": "deleteSheet",
+  "description": "Delete a sheet/tab by sheetId",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId"
+   ]
+  }
+ },
+ {
+  "name": "addDataValidation",
+  "description": "Add data validation rules to a sheet range",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "A1 range"
+    },
+    "conditionType": {
+     "type": "string",
+     "enum": [
+      "ONE_OF_LIST",
+      "ONE_OF_RANGE",
+      "NUMBER_GREATER",
+      "NUMBER_LESS",
+      "TEXT_CONTAINS"
+     ],
+     "description": "Validation condition type. ONE_OF_RANGE creates a dropdown sourced from a cell range in the same spreadsheet, so the list can be maintained in one place (or imported from a master sheet via IMPORTRANGE)."
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Condition values (e.g. list items, threshold). For ONE_OF_RANGE: exactly one value, the source range in A1 notation (e.g. 'Reference!A2:A50'); a leading '=' is added automatically if omitted."
+    },
+    "strict": {
+     "type": "boolean",
+     "description": "Reject invalid values"
+    },
+    "showCustomUi": {
+     "type": "boolean",
+     "description": "Show dropdown/custom UI"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range",
+    "conditionType",
+    "values"
+   ]
+  }
+ },
+ {
+  "name": "protectRange",
+  "description": "Protect a range in a spreadsheet",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "range": {
+     "type": "string",
+     "description": "A1 range"
+    },
+    "description": {
+     "type": "string",
+     "description": "Protection description"
+    },
+    "warningOnly": {
+     "type": "boolean",
+     "description": "Warn instead of enforce"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "range"
+   ]
+  }
+ },
+ {
+  "name": "addNamedRange",
+  "description": "Create a named range",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "name": {
+     "type": "string",
+     "description": "Named range name"
+    },
+    "range": {
+     "type": "string",
+     "description": "A1 range"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "name",
+    "range"
+   ]
+  }
+ },
+ {
+  "name": "addDimensionGroup",
+  "description": "Group a range of rows or columns in a sheet (creates a collapsible outline group). Indices are 0-based and the interval is half-open [startIndex, endIndex) \u2014 to group rows 5 through 12 as shown in the UI, pass startIndex: 4, endIndex: 12. Nest groups by adding a second group inside the range of the first.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "dimension": {
+     "type": "string",
+     "description": "Group rows or columns",
+     "enum": [
+      "ROWS",
+      "COLUMNS"
+     ]
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "0-based start index (inclusive)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "0-based end index (exclusive); must be greater than startIndex"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "dimension",
+    "startIndex",
+    "endIndex"
+   ]
+  }
+ },
+ {
+  "name": "deleteDimensionGroup",
+  "description": "Remove a row or column group from a sheet. The rows/columns themselves are kept; only the grouping is removed. Indices are 0-based and the interval is half-open [startIndex, endIndex). Use listDimensionGroups to read back an existing group's range and pass it in full: the API decrements the group depth of every dimension in the range rather than matching a whole group, so a range that only partially overlaps a group shrinks that group instead of removing it. With a depth-1 group over columns B:E and a depth-2 group over C:D, deleting D:E leaves depth-1 over B:D and depth-2 over C:C.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "dimension": {
+     "type": "string",
+     "description": "Group rows or columns",
+     "enum": [
+      "ROWS",
+      "COLUMNS"
+     ]
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "0-based start index (inclusive)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "0-based end index (exclusive); must be greater than startIndex"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "dimension",
+    "startIndex",
+    "endIndex"
+   ]
+  }
+ },
+ {
+  "name": "updateDimensionGroup",
+  "description": "Collapse or expand an existing row or column group. Indices are 0-based and the interval is half-open [startIndex, endIndex). Use listDimensionGroups first to find the group's range and depth.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "dimension": {
+     "type": "string",
+     "description": "Group rows or columns",
+     "enum": [
+      "ROWS",
+      "COLUMNS"
+     ]
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "0-based start index (inclusive)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "0-based end index (exclusive); must be greater than startIndex"
+    },
+    "depth": {
+     "type": "number",
+     "description": "Nesting depth of the group, 1 for an outermost group (default 1)",
+     "default": 1
+    },
+    "collapsed": {
+     "type": "boolean",
+     "description": "true to collapse the group, false to expand it"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "dimension",
+    "startIndex",
+    "endIndex",
+    "collapsed"
+   ]
+  }
+ },
+ {
+  "name": "listDimensionGroups",
+  "description": "List the row and column groups of a spreadsheet, with each group's range, nesting depth and collapsed state. Ranges are reported as 0-based half-open intervals, exactly as addDimensionGroup, deleteDimensionGroup and updateDimensionGroup take them.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Limit to one sheet by ID; omit to list every sheet"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId"
+   ]
+  }
+ },
+ {
+  "name": "listGoogleSheets",
+  "description": "Lists Google Spreadsheets from your Google Drive with optional filtering",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "maxResults": {
+     "type": "number",
+     "description": "Maximum number of spreadsheets to return (1-100)",
+     "default": 20
+    },
+    "query": {
+     "type": "string",
+     "description": "Search query to filter spreadsheets by name or content"
+    },
+    "orderBy": {
+     "type": "string",
+     "description": "Sort order for results. Keys without 'desc' sort ascending, so 'modifiedTime' is oldest-first.",
+     "enum": [
+      "modifiedTime desc",
+      "modifiedTime",
+      "createdTime desc",
+      "createdTime",
+      "recency desc",
+      "recency",
+      "name",
+      "name_natural"
+     ],
+     "default": "modifiedTime desc"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": []
+  }
+ },
+ {
+  "name": "setColumnWidth",
+  "description": "Set the width (in pixels) of one or more columns in a sheet. Indices are 0-based and the interval is half-open [startColumn, endColumn) \u2014 to resize a single column at position 5, pass startColumn: 5, endColumn: 6.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "startColumn": {
+     "type": "number",
+     "description": "0-based start column index (inclusive)"
+    },
+    "endColumn": {
+     "type": "number",
+     "description": "0-based end column index (exclusive); must be greater than startColumn"
+    },
+    "pixelSize": {
+     "type": "number",
+     "description": "Column width in pixels (must be >= 0)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "startColumn",
+    "endColumn",
+    "pixelSize"
+   ]
+  }
+ },
+ {
+  "name": "setRowHeight",
+  "description": "Set the height (in pixels) of one or more rows in a sheet. Indices are 0-based and the interval is half-open [startRow, endRow) \u2014 to resize a single row at position 5, pass startRow: 5, endRow: 6.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "startRow": {
+     "type": "number",
+     "description": "0-based start row index (inclusive)"
+    },
+    "endRow": {
+     "type": "number",
+     "description": "0-based end row index (exclusive); must be greater than startRow"
+    },
+    "pixelSize": {
+     "type": "number",
+     "description": "Row height in pixels (must be >= 0)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "startRow",
+    "endRow",
+    "pixelSize"
+   ]
+  }
+ },
+ {
+  "name": "autoResizeColumns",
+  "description": "Auto-size one or more columns to fit their content. Indices are 0-based and the interval is half-open [startColumn, endColumn) \u2014 to auto-fit a single column at position 5, pass startColumn: 5, endColumn: 6.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "startColumn": {
+     "type": "number",
+     "description": "0-based start column index (inclusive)"
+    },
+    "endColumn": {
+     "type": "number",
+     "description": "0-based end column index (exclusive); must be greater than startColumn"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "startColumn",
+    "endColumn"
+   ]
+  }
+ },
+ {
+  "name": "autoResizeRows",
+  "description": "Auto-size one or more rows to fit their content. Indices are 0-based and the interval is half-open [startRow, endRow) \u2014 to auto-fit a single row at position 5, pass startRow: 5, endRow: 6.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "startRow": {
+     "type": "number",
+     "description": "0-based start row index (inclusive)"
+    },
+    "endRow": {
+     "type": "number",
+     "description": "0-based end row index (exclusive); must be greater than startRow"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "startRow",
+    "endRow"
+   ]
+  }
+ },
+ {
+  "name": "hideSheetDimension",
+  "description": "Hide a range of columns or rows in a sheet (sets hiddenByUser=true). Indices are 0-based and the interval is half-open [startIndex, endIndex) \u2014 to hide a single column/row at position 5, pass startIndex: 5, endIndex: 6.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "dimension": {
+     "type": "string",
+     "description": "Which dimension to hide",
+     "enum": [
+      "COLUMNS",
+      "ROWS"
+     ]
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "0-based start index (inclusive)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "0-based end index (exclusive); must be greater than startIndex"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "dimension",
+    "startIndex",
+    "endIndex"
+   ]
+  }
+ },
+ {
+  "name": "showSheetDimension",
+  "description": "Show (unhide) a range of columns or rows in a sheet (sets hiddenByUser=false). Indices are 0-based and the interval is half-open [startIndex, endIndex) \u2014 to unhide a single column/row at position 5, pass startIndex: 5, endIndex: 6.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "spreadsheetId": {
+     "type": "string",
+     "description": "Spreadsheet ID"
+    },
+    "sheetId": {
+     "type": "number",
+     "description": "Sheet ID (from getSpreadsheetInfo / listSheets). The default first sheet is usually 0."
+    },
+    "dimension": {
+     "type": "string",
+     "description": "Which dimension to show",
+     "enum": [
+      "COLUMNS",
+      "ROWS"
+     ]
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "0-based start index (inclusive)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "0-based end index (exclusive); must be greater than startIndex"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "spreadsheetId",
+    "sheetId",
+    "dimension",
+    "startIndex",
+    "endIndex"
+   ]
+  }
+ },
+ {
+  "name": "createGoogleSlides",
+  "description": "Create a new Google Slides presentation",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Presentation name"
+    },
+    "slides": {
+     "type": "array",
+     "description": "Array of slide objects",
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "parentFolderId": {
+     "type": "string",
+     "description": "Parent folder ID (defaults to root)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "name",
+    "slides"
+   ]
+  }
+ },
+ {
+  "name": "updateGoogleSlides",
+  "description": "Update an existing Google Slides presentation",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slides": {
+     "type": "array",
+     "description": "Array of slide objects to replace existing slides",
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "content": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slides"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleSlidesContent",
+  "description": "Get content of Google Slides with element IDs for formatting",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideIndex": {
+     "type": "number",
+     "description": "Specific slide index (optional)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleSlidesText",
+  "description": "Apply text formatting to elements in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "objectId": {
+     "type": "string",
+     "description": "Object ID of the text element"
+    },
+    "startIndex": {
+     "type": "number",
+     "description": "Start index (0-based)"
+    },
+    "endIndex": {
+     "type": "number",
+     "description": "End index (0-based)"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Make text bold"
+    },
+    "italic": {
+     "type": "boolean",
+     "description": "Make text italic"
+    },
+    "underline": {
+     "type": "boolean",
+     "description": "Underline text"
+    },
+    "strikethrough": {
+     "type": "boolean",
+     "description": "Strikethrough text"
+    },
+    "fontSize": {
+     "type": "number",
+     "description": "Font size in points"
+    },
+    "fontFamily": {
+     "type": "string",
+     "description": "Font family name"
+    },
+    "foregroundColor": {
+     "type": "object",
+     "description": "Text color (RGB values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      }
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "objectId"
+   ]
+  }
+ },
+ {
+  "name": "formatGoogleSlidesParagraph",
+  "description": "Apply paragraph formatting to text in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "objectId": {
+     "type": "string",
+     "description": "Object ID of the text element"
+    },
+    "alignment": {
+     "type": "string",
+     "description": "Text alignment",
+     "enum": [
+      "START",
+      "CENTER",
+      "END",
+      "JUSTIFIED"
+     ]
+    },
+    "lineSpacing": {
+     "type": "number",
+     "description": "Line spacing multiplier"
+    },
+    "bulletStyle": {
+     "type": "string",
+     "description": "Bullet style",
+     "enum": [
+      "NONE",
+      "DISC",
+      "ARROW",
+      "SQUARE",
+      "DIAMOND",
+      "STAR",
+      "NUMBERED"
+     ]
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "objectId"
+   ]
+  }
+ },
+ {
+  "name": "styleGoogleSlidesShape",
+  "description": "Style shapes in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "objectId": {
+     "type": "string",
+     "description": "Shape object ID"
+    },
+    "backgroundColor": {
+     "type": "object",
+     "description": "Background color (RGBA values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      },
+      "alpha": {
+       "type": "number"
+      }
+     }
+    },
+    "outlineColor": {
+     "type": "object",
+     "description": "Outline color (RGB values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      }
+     }
+    },
+    "outlineWeight": {
+     "type": "number",
+     "description": "Outline thickness in points"
+    },
+    "outlineDashStyle": {
+     "type": "string",
+     "description": "Outline dash style",
+     "enum": [
+      "SOLID",
+      "DOT",
+      "DASH",
+      "DASH_DOT",
+      "LONG_DASH",
+      "LONG_DASH_DOT"
+     ]
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "objectId"
+   ]
+  }
+ },
+ {
+  "name": "setGoogleSlidesBackground",
+  "description": "Set background color for slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "pageObjectIds": {
+     "type": "array",
+     "description": "Array of slide IDs to update",
+     "items": {
+      "type": "string"
+     }
+    },
+    "backgroundColor": {
+     "type": "object",
+     "description": "Background color (RGBA values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      },
+      "alpha": {
+       "type": "number"
+      }
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "pageObjectIds",
+    "backgroundColor"
+   ]
+  }
+ },
+ {
+  "name": "createGoogleSlidesTextBox",
+  "description": "Create a text box in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "pageObjectId": {
+     "type": "string",
+     "description": "Slide ID"
+    },
+    "text": {
+     "type": "string",
+     "description": "Text content"
+    },
+    "x": {
+     "type": "number",
+     "description": "X position in EMU (1/360000 cm)"
+    },
+    "y": {
+     "type": "number",
+     "description": "Y position in EMU"
+    },
+    "width": {
+     "type": "number",
+     "description": "Width in EMU"
+    },
+    "height": {
+     "type": "number",
+     "description": "Height in EMU"
+    },
+    "fontSize": {
+     "type": "number",
+     "description": "Font size in points"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Make text bold"
+    },
+    "italic": {
+     "type": "boolean",
+     "description": "Make text italic"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "pageObjectId",
+    "text",
+    "x",
+    "y",
+    "width",
+    "height"
+   ]
+  }
+ },
+ {
+  "name": "createGoogleSlidesShape",
+  "description": "Create a shape in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "pageObjectId": {
+     "type": "string",
+     "description": "Slide ID"
+    },
+    "shapeType": {
+     "type": "string",
+     "description": "Shape type",
+     "enum": [
+      "RECTANGLE",
+      "ELLIPSE",
+      "DIAMOND",
+      "TRIANGLE",
+      "STAR",
+      "ROUND_RECTANGLE",
+      "ARROW"
+     ]
+    },
+    "x": {
+     "type": "number",
+     "description": "X position in EMU"
+    },
+    "y": {
+     "type": "number",
+     "description": "Y position in EMU"
+    },
+    "width": {
+     "type": "number",
+     "description": "Width in EMU"
+    },
+    "height": {
+     "type": "number",
+     "description": "Height in EMU"
+    },
+    "backgroundColor": {
+     "type": "object",
+     "description": "Fill color (RGBA values 0-1)",
+     "properties": {
+      "red": {
+       "type": "number"
+      },
+      "green": {
+       "type": "number"
+      },
+      "blue": {
+       "type": "number"
+      },
+      "alpha": {
+       "type": "number"
+      }
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "pageObjectId",
+    "shapeType",
+    "x",
+    "y",
+    "width",
+    "height"
+   ]
+  }
+ },
+ {
+  "name": "getGoogleSlidesSpeakerNotes",
+  "description": "Get speaker notes from a specific slide in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideIndex": {
+     "type": "number",
+     "description": "Slide index (0-based)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideIndex"
+   ]
+  }
+ },
+ {
+  "name": "updateGoogleSlidesSpeakerNotes",
+  "description": "Update speaker notes for a specific slide in Google Slides",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideIndex": {
+     "type": "number",
+     "description": "Slide index (0-based)"
+    },
+    "notes": {
+     "type": "string",
+     "description": "Speaker notes content"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideIndex",
+    "notes"
+   ]
+  }
+ },
+ {
+  "name": "deleteGoogleSlide",
+  "description": "Delete a slide from a presentation",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideObjectId": {
+     "type": "string",
+     "description": "Slide object ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideObjectId"
+   ]
+  }
+ },
+ {
+  "name": "duplicateSlide",
+  "description": "Duplicate a slide in a presentation",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideObjectId": {
+     "type": "string",
+     "description": "Slide object ID"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideObjectId"
+   ]
+  }
+ },
+ {
+  "name": "reorderSlides",
+  "description": "Reorder one or more slides in a presentation",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideObjectIds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Slide object IDs to move"
+    },
+    "insertionIndex": {
+     "type": "number",
+     "description": "Target insertion index"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideObjectIds",
+    "insertionIndex"
+   ]
+  }
+ },
+ {
+  "name": "replaceAllTextInSlides",
+  "description": "Replace all matching text across a presentation. It reaches slides, speaker notes, layouts and masters, so a match on a layout or master changes every slide that uses it. A match can run across paragraphs inside one text box or table cell, never across two. Pass expectedCount to refuse the write when the count differs.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "containsText": {
+     "type": "string",
+     "description": "Text to find"
+    },
+    "replaceText": {
+     "type": "string",
+     "description": "Replacement text"
+    },
+    "matchCase": {
+     "type": "boolean",
+     "description": "Case-sensitive match"
+    },
+    "expectedCount": {
+     "type": "number",
+     "description": "Optional safety guard: the exact number of occurrences you expect to replace, counted across slides, speaker notes, layouts and masters before writing. On a mismatch the call aborts without modifying the presentation; on a match the write is locked to the revision that was counted, so an edit landing in between fails the write instead of changing an unchecked number of matches. Costs one extra presentation read."
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "containsText",
+    "replaceText"
+   ]
+  }
+ },
+ {
+  "name": "exportSlideThumbnail",
+  "description": "Export a slide thumbnail URL",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideObjectId": {
+     "type": "string",
+     "description": "Slide object ID"
+    },
+    "mimeType": {
+     "type": "string",
+     "enum": [
+      "PNG",
+      "JPEG"
+     ],
+     "description": "Thumbnail MIME type"
+    },
+    "size": {
+     "type": "string",
+     "enum": [
+      "SMALL",
+      "MEDIUM",
+      "LARGE"
+     ],
+     "description": "Thumbnail size"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideObjectId"
+   ]
+  }
+ },
+ {
+  "name": "insertSlidesImageFromUrl",
+  "description": "Insert an image into a Google Slides slide from a publicly accessible URL",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "pageObjectId": {
+     "type": "string",
+     "description": "Slide/page object ID to insert the image into"
+    },
+    "imageUrl": {
+     "type": "string",
+     "description": "Publicly accessible URL of the image"
+    },
+    "x": {
+     "type": "number",
+     "description": "X position in EMU (default: 0)"
+    },
+    "y": {
+     "type": "number",
+     "description": "Y position in EMU (default: 0)"
+    },
+    "width": {
+     "type": "number",
+     "description": "Width in EMU (omit to auto-size)"
+    },
+    "height": {
+     "type": "number",
+     "description": "Height in EMU (omit to auto-size)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "pageObjectId",
+    "imageUrl"
+   ]
+  }
+ },
+ {
+  "name": "getSlideElementInfo",
+  "description": "Get position, size, and transform of all elements on a slide. Returns actual rendered bounds.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideObjectId": {
+     "type": "string",
+     "description": "Slide object ID (omit to get all slides)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId"
+   ]
+  }
+ },
+ {
+  "name": "moveSlideElement",
+  "description": "Move and/or resize an element (image, text box, shape) on a Google Slides slide",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "objectId": {
+     "type": "string",
+     "description": "Element object ID to move/resize"
+    },
+    "x": {
+     "type": "number",
+     "description": "New X position in EMU"
+    },
+    "y": {
+     "type": "number",
+     "description": "New Y position in EMU"
+    },
+    "width": {
+     "type": "number",
+     "description": "New width in EMU"
+    },
+    "height": {
+     "type": "number",
+     "description": "New height in EMU"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "objectId"
+   ]
+  }
+ },
+ {
+  "name": "deleteSlideElement",
+  "description": "Delete an element (image, text box, shape) from a Google Slides slide",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "objectId": {
+     "type": "string",
+     "description": "Element object ID to delete"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "objectId"
+   ]
+  }
+ },
+ {
+  "name": "insertSlidesLocalImage",
+  "description": "Upload a local image file to Google Drive and insert it into a Google Slides slide",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "pageObjectId": {
+     "type": "string",
+     "description": "Slide/page object ID to insert the image into"
+    },
+    "localImagePath": {
+     "type": "string",
+     "description": "Absolute path to the local image file"
+    },
+    "x": {
+     "type": "number",
+     "description": "X position in EMU (default: 0)"
+    },
+    "y": {
+     "type": "number",
+     "description": "Y position in EMU (default: 0)"
+    },
+    "width": {
+     "type": "number",
+     "description": "Width in EMU (omit to auto-size)"
+    },
+    "height": {
+     "type": "number",
+     "description": "Height in EMU (omit to auto-size)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "pageObjectId",
+    "localImagePath"
+   ]
+  }
+ },
+ {
+  "name": "setSlideVisibility",
+  "description": "Show or hide (skip) slides in one atomic call. Hidden slides are skipped in present mode and PDF export.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "slideObjectIds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Slide object IDs to change"
+    },
+    "skipped": {
+     "type": "boolean",
+     "description": "true = hide (skip) the slides, false = show them"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "slideObjectIds",
+    "skipped"
+   ]
+  }
+ },
+ {
+  "name": "replaceSlideImage",
+  "description": "Replace an existing image in place, preserving its layering (z-order), position, size, and crop. Unlike delete+insert, which lands the new image on top of the stack, this keeps the image under any overlaid text.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "imageObjectId": {
+     "type": "string",
+     "description": "Object ID of the image to replace (from getSlideElementInfo)"
+    },
+    "imageUrl": {
+     "type": "string",
+     "description": "Publicly accessible URL of the replacement image (use this OR localImagePath)"
+    },
+    "localImagePath": {
+     "type": "string",
+     "description": "Absolute path to a local replacement image (uploaded to Drive briefly, then cleaned up)"
+    },
+    "replaceMethod": {
+     "type": "string",
+     "enum": [
+      "CENTER_INSIDE",
+      "CENTER_CROP"
+     ],
+     "description": "How the new image fits the existing bounds (default: CENTER_INSIDE)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "imageObjectId"
+   ]
+  }
+ },
+ {
+  "name": "setElementZOrder",
+  "description": "Change the stacking order of page elements (updatePageElementsZOrder). Inserted images land on top of the stack and can cover overlay text \u2014 send them backward or to the back. All elements must be on the same page.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "pageElementObjectIds": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Element object IDs to reorder (same page)"
+    },
+    "operation": {
+     "type": "string",
+     "enum": [
+      "BRING_TO_FRONT",
+      "BRING_FORWARD",
+      "SEND_BACKWARD",
+      "SEND_TO_BACK"
+     ],
+     "description": "Z-order operation applied to the elements"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "pageElementObjectIds",
+    "operation"
+   ]
+  }
+ },
+ {
+  "name": "setElementText",
+  "description": "Replace the entire text of one shape/text box by objectId (element-scoped delete+insert in one atomic call). Unlike replaceAllTextInSlides, this cannot hit other slides, masters, or layouts, and does not depend on matching existing text. Pass empty text to clear the element.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "presentationId": {
+     "type": "string",
+     "description": "Presentation ID"
+    },
+    "objectId": {
+     "type": "string",
+     "description": "Object ID of the shape or text box (from getSlideElementInfo / getGoogleSlidesContent)"
+    },
+    "text": {
+     "type": "string",
+     "description": "New text content (empty string clears the element)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "presentationId",
+    "objectId",
+    "text"
+   ]
+  }
+ },
+ {
+  "name": "listCalendars",
+  "description": "List all accessible Google Calendars for the authenticated user",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "showHidden": {
+     "type": "boolean",
+     "description": "Include hidden calendars (default: false)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   }
+  }
+ },
+ {
+  "name": "getCalendarEvents",
+  "description": "Get events from a Google Calendar with optional filtering",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "calendarId": {
+     "type": "string",
+     "description": "Calendar ID (default: primary)"
+    },
+    "timeMin": {
+     "type": "string",
+     "description": "Start of time range (RFC3339, e.g., '2024-01-01T00:00:00Z')"
+    },
+    "timeMax": {
+     "type": "string",
+     "description": "End of time range (RFC3339)"
+    },
+    "query": {
+     "type": "string",
+     "description": "Free text search in events"
+    },
+    "maxResults": {
+     "type": "number",
+     "description": "Maximum events to return (1-250, default: 50)"
+    },
+    "singleEvents": {
+     "type": "boolean",
+     "description": "Expand recurring events into instances (default: true)"
+    },
+    "orderBy": {
+     "type": "string",
+     "enum": [
+      "startTime",
+      "updated"
+     ],
+     "description": "Sort order (default: startTime)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   }
+  }
+ },
+ {
+  "name": "getCalendarEvent",
+  "description": "Get a single calendar event by ID",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "eventId": {
+     "type": "string",
+     "description": "The event ID to retrieve"
+    },
+    "calendarId": {
+     "type": "string",
+     "description": "Calendar ID (default: primary)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "eventId"
+   ]
+  }
+ },
+ {
+  "name": "createCalendarEvent",
+  "description": "Create a new calendar event. Supports timed events, all-day events, and Google Meet integration.",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "summary": {
+     "type": "string",
+     "description": "Event title"
+    },
+    "calendarId": {
+     "type": "string",
+     "description": "Calendar ID (default: primary)"
+    },
+    "description": {
+     "type": "string",
+     "description": "Event description"
+    },
+    "location": {
+     "type": "string",
+     "description": "Event location"
+    },
+    "start": {
+     "type": "object",
+     "description": "Start time (use dateTime for timed events, date for all-day)",
+     "properties": {
+      "dateTime": {
+       "type": "string",
+       "description": "RFC3339 timestamp (e.g., '2024-01-15T09:00:00-08:00')"
+      },
+      "date": {
+       "type": "string",
+       "description": "Date for all-day events (YYYY-MM-DD)"
+      },
+      "timeZone": {
+       "type": "string",
+       "description": "Time zone (e.g., 'America/Los_Angeles')"
+      }
+     }
+    },
+    "end": {
+     "type": "object",
+     "description": "End time",
+     "properties": {
+      "dateTime": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      },
+      "timeZone": {
+       "type": "string"
+      }
+     }
+    },
+    "attendees": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Email addresses of attendees"
+    },
+    "sendUpdates": {
+     "type": "string",
+     "enum": [
+      "all",
+      "externalOnly",
+      "none"
+     ],
+     "description": "Send notifications (default: none)"
+    },
+    "conferenceType": {
+     "type": "string",
+     "enum": [
+      "hangoutsMeet"
+     ],
+     "description": "Add Google Meet link"
+    },
+    "recurrence": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "RRULE strings for recurring events"
+    },
+    "visibility": {
+     "type": "string",
+     "enum": [
+      "default",
+      "public",
+      "private",
+      "confidential"
+     ],
+     "description": "Event visibility"
+    },
+    "attachments": {
+     "type": "array",
+     "maxItems": 25,
+     "description": "File attachments (max 25). For Drive files use the file's share URL as fileUrl.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "fileUrl": {
+        "type": "string",
+        "description": "URL of the file to attach (required)"
+       },
+       "title": {
+        "type": "string",
+        "description": "Attachment title"
+       },
+       "mimeType": {
+        "type": "string",
+        "description": "MIME type (optional; ignored for Drive files)"
+       }
+      },
+      "required": [
+       "fileUrl"
+      ]
+     }
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "summary",
+    "start",
+    "end"
+   ]
+  }
+ },
+ {
+  "name": "updateCalendarEvent",
+  "description": "Update an existing calendar event",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "eventId": {
+     "type": "string",
+     "description": "The event ID to update"
+    },
+    "calendarId": {
+     "type": "string",
+     "description": "Calendar ID (default: primary)"
+    },
+    "summary": {
+     "type": "string",
+     "description": "New event title"
+    },
+    "description": {
+     "type": "string",
+     "description": "New event description"
+    },
+    "location": {
+     "type": "string",
+     "description": "New event location"
+    },
+    "start": {
+     "type": "object",
+     "properties": {
+      "dateTime": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      },
+      "timeZone": {
+       "type": "string"
+      }
+     }
+    },
+    "end": {
+     "type": "object",
+     "properties": {
+      "dateTime": {
+       "type": "string"
+      },
+      "date": {
+       "type": "string"
+      },
+      "timeZone": {
+       "type": "string"
+      }
+     }
+    },
+    "attendees": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Updated attendee emails (replaces existing)"
+    },
+    "attachments": {
+     "type": "array",
+     "maxItems": 25,
+     "description": "File attachments (max 25). Replaces existing attachments; pass an empty array to remove all, or omit to keep them. For Drive files use the file's share URL as fileUrl.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "fileUrl": {
+        "type": "string",
+        "description": "URL of the file to attach (required)"
+       },
+       "title": {
+        "type": "string",
+        "description": "Attachment title"
+       },
+       "mimeType": {
+        "type": "string",
+        "description": "MIME type (optional; ignored for Drive files)"
+       }
+      },
+      "required": [
+       "fileUrl"
+      ]
+     }
+    },
+    "sendUpdates": {
+     "type": "string",
+     "enum": [
+      "all",
+      "externalOnly",
+      "none"
+     ],
+     "description": "Send notifications (default: none)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "eventId"
+   ]
+  }
+ },
+ {
+  "name": "deleteCalendarEvent",
+  "description": "Delete a calendar event",
+  "schema": {
+   "type": "object",
+   "properties": {
+    "eventId": {
+     "type": "string",
+     "description": "The event ID to delete"
+    },
+    "calendarId": {
+     "type": "string",
+     "description": "Calendar ID (default: primary)"
+    },
+    "sendUpdates": {
+     "type": "string",
+     "enum": [
+      "all",
+      "externalOnly",
+      "none"
+     ],
+     "description": "Send cancellation notifications (default: none)"
+    },
+    "account": {
+     "type": "string",
+     "description": "Alias of the Google account to target. Optional \u2014 defaults to the session/global default account, or the sole authenticated account. Run manage_accounts list to see available aliases."
+    }
+   },
+   "required": [
+    "eventId"
+   ]
+  }
+ }
+]
